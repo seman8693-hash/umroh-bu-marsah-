@@ -756,7 +756,7 @@ export async function handleCloudflareRequest(
       return jsonResponse(
         {
           error:
-            'Binding KV "ALBUM_KV" belum terbaca di deployment aktif. Pastikan sudah ditambah di Settings -> Bindings (Production & Preview) lalu klik Retry deployment.',
+            'Binding KV "ALBUM_KV" belum terbaca di deployment aktif. Push file wrangler.jsonc terbaru ke GitHub agar Cloudflare otomatis mengikat ALBUM_KV.',
         },
         503
       );
