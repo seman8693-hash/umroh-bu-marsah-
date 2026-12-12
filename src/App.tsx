@@ -98,6 +98,91 @@ export default function App() {
     void refreshAuthAndData(adminToken);
   }, [adminToken, refreshAuthAndData]);
 
+  useEffect(() => {
+    const pageUrl = `${window.location.origin}${window.location.pathname}`;
+    const fullTitle = `${settings.title} — ${settings.subtitle}`;
+    const summary =
+      settings.description ||
+      `Jelajahi album kenangan ${settings.title} bersama ${settings.travelPartner}.`;
+    const imageUrl = settings.coverImageUrl.startsWith('http')
+      ? settings.coverImageUrl
+      : `${window.location.origin}${settings.coverImageUrl}`;
+
+    document.title = fullTitle;
+
+    const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', value);
+    };
+
+    upsertMeta('name', 'description', summary);
+    upsertMeta('property', 'og:title', fullTitle);
+    upsertMeta('property', 'og:description', summary);
+    upsertMeta('property', 'og:url', pageUrl);
+    upsertMeta('property', 'og:site_name', settings.title);
+    upsertMeta('property', 'og:image', imageUrl);
+    upsertMeta('name', 'twitter:title', fullTitle);
+    upsertMeta('name', 'twitter:description', summary);
+    upsertMeta('name', 'twitter:image', imageUrl);
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', pageUrl);
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: settings.title,
+      headline: fullTitle,
+      description: summary,
+      url: pageUrl,
+      image: imageUrl,
+      inLanguage: 'id-ID',
+      numberOfItems: memories.filter((m) => m.isPublished).length,
+      about: {
+        '@type': 'Event',
+        name: `${settings.title} (${settings.departureRange})`,
+        startDate: '2026-12-08',
+        endDate: '2026-12-12',
+        location: {
+          '@type': 'Place',
+          name: settings.routeSummary || 'Madinah, Makkah, Thaif',
+        },
+        organizer: {
+          '@type': 'Organization',
+          name: settings.travelPartner || 'PT. Aminin Travel Indonesia',
+        },
+      },
+      creator: {
+        '@type': 'Organization',
+        name: 'Solution All People by Eman Sualeman',
+        founder: {
+          '@type': 'Person',
+          name: 'Eman Sualeman',
+        },
+        telephone: '+62-856-9431-0979',
+      },
+    };
+
+    let ldScript = document.getElementById('album-structured-data') as HTMLScriptElement | null;
+    if (!ldScript) {
+      ldScript = document.createElement('script');
+      ldScript.id = 'album-structured-data';
+      ldScript.type = 'application/ld+json';
+      document.head.appendChild(ldScript);
+    }
+    ldScript.textContent = JSON.stringify(jsonLd);
+  }, [settings, memories]);
+
   const handleOpenDashboard = () => {
     setAuthError(null);
     setViewMode('dashboard');

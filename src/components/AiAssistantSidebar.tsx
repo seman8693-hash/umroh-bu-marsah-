@@ -9,15 +9,15 @@ interface AiAssistantSidebarProps {
 }
 
 const WEBSITE_PROMPTS = [
-  'Ceritakan ringkasan perjalanan 8–12 Desember 2026',
-  'Buatkan contoh doa tulus untuk Ibu Marsah',
-  'Apa saja kegiatan selama di Madinah dan Thaif?',
+  'Ringkas jadwal perjalanan 8–12 Desember 2026',
+  'Apa saja isi cerita & foto di album ini?',
+  'Siapa travel penyelenggara & pembuat website ini?',
 ];
 
 const DASHBOARD_PROMPTS = [
-  'Buatkan kalimat prakata menyentuh untuk album Umroh',
-  'Buatkan caption foto senja di Masjid Nabawi',
-  'Susunkan narasi bab cerita saat thawaf di Masjidil Haram',
+  'Buatkan kalimat prakata untuk blok narasi album',
+  'Buatkan caption foto dari jadwal Hari ke-2 di Quba',
+  'Susunkan ringkasan cerita perjalanan di website ini',
 ];
 
 export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
@@ -35,8 +35,8 @@ export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
       role: 'model',
       text:
         mode === 'dashboard'
-          ? `Assalamu'alaikum! Saya Asisten AI penyunting untuk "${albumTitle}". Saya bisa membantu menulis kalimat narasi, prakata, caption foto/video, atau draf cerita perjalanan yang siap disalin.`
-          : `Assalamu'alaikum! Saya Asisten AI untuk "${albumTitle}". Tanyakan jadwal perjalanan 8–12 Desember 2026, kisah ziarah, atau minta bantuan menyusun doa hangat untuk Ibu Marsah.`,
+          ? `Assalamu'alaikum! Saya Asisten AI khusus untuk isi website "${albumTitle}". Saya hanya menjawab seputar konten website ini serta membantu menyusun narasi, caption, cerita, atau doa untuk album.`
+          : `Assalamu'alaikum! Saya Asisten AI khusus untuk website "${albumTitle}". Saya hanya menjawab semua informasi yang ada di dalam website ini: jadwal 8–12 Des 2026, galeri foto & video, cerita, doa keluarga, Aminin Travel, hingga info pembuat website.`,
     },
   ]);
 
@@ -50,8 +50,8 @@ export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
           role: 'model',
           text:
             mode === 'dashboard'
-              ? `Assalamu'alaikum! Saya Asisten AI penyunting untuk "${albumTitle}". Saya bisa membantu menulis kalimat narasi, prakata, caption foto/video, atau draf cerita perjalanan yang siap disalin.`
-              : `Assalamu'alaikum! Saya Asisten AI untuk "${albumTitle}". Tanyakan jadwal perjalanan 8–12 Desember 2026, kisah ziarah, atau minta bantuan menyusun doa hangat untuk Ibu Marsah.`,
+              ? `Assalamu'alaikum! Saya Asisten AI khusus untuk isi website "${albumTitle}". Saya hanya menjawab seputar konten website ini serta membantu menyusun narasi, caption, cerita, atau doa untuk album.`
+              : `Assalamu'alaikum! Saya Asisten AI khusus untuk website "${albumTitle}". Saya hanya menjawab semua informasi yang ada di dalam website ini: jadwal 8–12 Des 2026, galeri foto & video, cerita, doa keluarga, Aminin Travel, hingga info pembuat website.`,
         },
       ];
     });
@@ -119,8 +119,8 @@ export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
         role: 'model',
         text:
           mode === 'dashboard'
-            ? `Obrolan baru dimulai. Tanyakan ide narasi, prakata, atau caption untuk "${albumTitle}".`
-            : `Obrolan baru dimulai. Silakan tanya seputar perjalanan Umroh Ibu Marsah atau minta bantuan menyusun doa.`,
+            ? `Obrolan baru dimulai. Tanyakan apa pun tentang isi website "${albumTitle}" atau minta draf narasi dari data album.`
+            : `Obrolan baru dimulai. Saya hanya menjawab semua informasi yang ada di dalam website "${albumTitle}".`,
       },
     ]);
   };
@@ -166,7 +166,9 @@ export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
                     Asisten AI Album
                   </p>
                   <p className="text-[11px] text-[#E6C987] truncate">
-                    {mode === 'dashboard' ? 'Pendamping Tulis & Narasi' : 'Pemandu Album & Doa'}
+                    {mode === 'dashboard'
+                      ? 'Khusus Konten Website & Narasi'
+                      : 'Khusus Informasi di Dalam Website'}
                   </p>
                 </div>
               </div>
@@ -283,7 +285,7 @@ export const AiAssistantSidebar: React.FC<AiAssistantSidebarProps> = ({
                     void handleSend();
                   }
                 }}
-                placeholder="Tanya jadwal, minta buatkan narasi atau doa..."
+                placeholder="Tanya jadwal, foto, cerita, doa, travel, atau info di website ini..."
                 maxLength={1500}
                 className="flex-1 resize-none px-3 py-2 text-sm bg-[#FAF8F3] border border-[#E5E0D5] rounded-xl text-[#132A24] placeholder:text-[#7A8C85] focus:outline-none focus:ring-2 focus:ring-[#0F3D34]/25"
               />

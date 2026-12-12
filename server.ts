@@ -405,16 +405,20 @@ async function startServer(): Promise<void> {
     const visibleMemories = (
       isAdminSession ? db.memories : db.memories.filter((m) => m.isPublished)
     )
-      .slice(0, 15)
+      .slice(0, 40)
       .map(
-        (m) =>
-          `- [${m.mediaType === 'video' ? 'Video' : 'Foto'}] ${m.title} (${m.location}, Hari ${m.dayNumber}, ${m.capturedDate}): ${m.caption}`
+        (m, idx) =>
+          `${idx + 1}. [${m.mediaType === 'video' ? 'Video' : 'Foto'}] ${m.title} | Lokasi: ${m.location} | Hari ke-${m.dayNumber} (${m.capturedDate}) | Catatan: ${m.cameraNote || '-'} | Keterangan: ${m.caption}`
       )
       .join('\n');
 
     const visibleStories = (isAdminSession ? db.stories : db.stories.filter((s) => s.isPublished))
-      .slice(0, 10)
-      .map((s) => `- Bab ${s.chapterNumber}: ${s.title} (${s.location}, ${s.dayRange}) — ${s.excerpt}`)
+      .sort((a, b) => a.chapterNumber - b.chapterNumber)
+      .slice(0, 20)
+      .map(
+        (s) =>
+          `- Bab ${s.chapterNumber}: ${s.title} (${s.location}, ${s.dayRange})\n  Ringkasan: ${s.excerpt}\n  Isi Lengkap: ${s.content}`
+      )
       .join('\n');
 
     const visibleItinerary = (
@@ -423,8 +427,22 @@ async function startServer(): Promise<void> {
       .sort((a, b) => a.dayNumber - b.dayNumber)
       .map(
         (d) =>
-          `- Hari ${d.dayNumber} (${d.dateLabel} / ${d.hijriLabel}, ${d.city}): ${d.title} — ${d.activities}`
+          `- Hari ${d.dayNumber} (${d.dateLabel} / ${d.hijriLabel} | ${d.city}): ${d.title}\n  Kegiatan: ${d.activities}${d.reflection ? `\n  Catatan Hati: ${d.reflection}` : ''}`
       )
+      .join('\n');
+
+    const visibleNarratives = (db.settings.narratives || [])
+      .map(
+        (n, idx) =>
+          `${idx + 1}. [${n.eyebrow || 'Narasi'}] ${n.heading}: ${n.body}`
+      )
+      .join('\n');
+
+    const visiblePrayers = (
+      isAdminSession ? db.prayers : db.prayers.filter((p) => p.isPublished)
+    )
+      .slice(0, 30)
+      .map((p, idx) => `${idx + 1}. ${p.senderName} (${p.relation}): "${p.message}"`)
       .join('\n');
 
     const rawHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
@@ -449,15 +467,24 @@ async function startServer(): Promise<void> {
     });
 
     const systemInstruction = [
-      `Kamu adalah Asisten AI pendamping yang ramah, santun, dan membantu untuk album kenangan "${db.settings.title}" (${db.settings.departureRange} / ${db.settings.hijriYear}) bersama ${db.settings.travelPartner}.`,
+      `Kamu adalah Asisten AI khusus untuk website "${db.settings.title}" (${db.settings.departureRange} / ${db.settings.hijriYear}) bersama ${db.settings.travelPartner}.`,
+      'ATURAN WAJIB (SANGAT KETAT):',
+      '1. Kamu HANYA boleh menjawab pertanyaan, ringkasan, atau bantuan penulisan yang berkaitan langsung dengan ISI dan FITUR di dalam website ini (identitas album, prakata/narasi, galeri foto & video, cerita perjalanan, jadwal 5 hari, buku tamu/doa keluarga, penyelenggara perjalanan PT. Aminin Travel Indonesia, informasi pembuat/jasa website Solution All People by Eman Sualeman, serta panduan cara memakai website/dashboard album ini).',
+      '2. Jika pengguna bertanya hal di LUAR website ini (misalnya: berita dunia, soal matematika/coding, resep masakan, ramalan cuaca, politik, topik umum yang tidak ada di website ini), TOLAK DENGAN SOPAN dan jelaskan bahwa kamu hanya menjawab hal-hal yang ada di dalam website ini.',
+      '3. Dilarang keras mengarang fakta, tanggal, nama tempat, atau data baru yang tidak tercantum di data website di bawah ini.',
       isAdminSession
-        ? 'Pengguna saat ini adalah Admin pengelola album di Dashboard. Bantu mereka menyusun kalimat narasi, prakata, judul, caption foto/video, cerita perjalanan, atau doa keluarga yang hangat dalam bahasa Indonesia yang indah dan siap pakai.'
-        : 'Pengguna saat ini adalah pengunjung atau keluarga di halaman website album. Bantu menjawab pertanyaan seputar jadwal perjalanan, lokasi ziarah, cerita kenangan, serta bantu menuliskan untaian doa dan ucapan hangat untuk Ibu Marsah.',
-      'Jawablah dengan ringkas, jelas, dan tertata rapi menggunakan bahasa Indonesia yang hangat dan sopan. Jangan mengarang fakta di luar data album berikut bila ditanya detail perjalanan:',
-      `\nIdentitas Album:\nJudul: ${db.settings.title}\nSubjudul: ${db.settings.subtitle}\nMotto: ${db.settings.tagline}\nDeskripsi: ${db.settings.description}\nRute: ${db.settings.routeSummary}`,
-      `\nJadwal Perjalanan:\n${visibleItinerary}`,
-      `\nRingkasan Cerita:\n${visibleStories}`,
-      `\nDaftar Dokumentasi:\n${visibleMemories}`,
+        ? '4. Pengguna saat ini adalah Admin di Dashboard Album. Kamu boleh membantu menyusun draf narasi, prakata, judul, caption foto/video, bab cerita, atau ucapan doa khusus untuk konten website ini berdasarkan data album di bawah.'
+        : '4. Pengguna saat ini adalah pengunjung atau keluarga di halaman website publik. Jawab pertanyaan mereka secara hangat, ringkas, akurat berdasarkan isi website, atau bantu merangkai ucapan doa untuk dikirim ke kolom Doa Keluarga di website ini.',
+      '\n=== DATA LENGKAP DI DALAM WEBSITE ===',
+      `\n[Identitas & Sampul Website]\nBrand/Header: ${db.settings.brandName}\nJudul: ${db.settings.title}\nSubjudul: ${db.settings.subtitle}\nMotto/Tagline: ${db.settings.tagline}\nDeskripsi: ${db.settings.description}\nPeriode Keberangkatan: ${db.settings.departureRange} (${db.settings.hijriYear})\nRute Perjalanan: ${db.settings.routeSummary}`,
+      `\n[Judul & Pengantar Tiap Bagian Website]\n- Galeri: ${db.settings.galleryTitle} — ${db.settings.galleryIntro}\n- Cerita: ${db.settings.storyTitle} — ${db.settings.storyIntro}\n- Jadwal: ${db.settings.itineraryTitle} — ${db.settings.itineraryIntro}\n- Doa Keluarga: ${db.settings.prayerTitle} — ${db.settings.prayerIntro}`,
+      `\n[Blok Narasi & Prakata]\n${visibleNarratives || 'Belum ada blok narasi.'}`,
+      `\n[Penyelenggara Resmi Perjalanan Ibadah]\nNama: ${db.settings.travelPartner.toUpperCase().startsWith('PT') ? db.settings.travelPartner : `PT. ${db.settings.travelPartner}`}\nSlogan: Amanah dalam setiap perjalanan, berkah dalam setiap langkah.\nLayanan: Travel Haji dan Umroh (Paket Umroh Plus Ziarah Thaif, Madinah · Makkah · Thaif).`,
+      `\n[Jadwal Perjalanan]\n${visibleItinerary || 'Belum ada jadwal.'}`,
+      `\n[Cerita Perjalanan Lengkap]\n${visibleStories || 'Belum ada cerita.'}`,
+      `\n[Galeri Foto & Video]\n${visibleMemories || 'Belum ada dokumentasi.'}`,
+      `\n[Doa & Ucapan Keluarga di Website]\n${visiblePrayers || 'Belum ada doa tertulis.'}`,
+      `\n[Informasi Pembuat & Jasa Website di Footer]\nFooter: ${db.settings.footerNote}\nPembuat / Jasa Pembuatan Website: Solution All People by Eman Sualeman\nLisensi Pembuatan Website · No. HP: 085694310979\nOptimasi Teknis: SEO High, Terstruktur Schema.org JSON-LD, & Standar Indeks Google (/robots.txt dan /sitemap.xml).`,
     ].join('\n');
 
     try {
@@ -952,6 +979,34 @@ async function startServer(): Promise<void> {
     db.prayers = db.prayers.filter((p) => p.id !== req.params.id);
     writeDatabase(db);
     res.json({ ok: true });
+  });
+
+  // ─── SEO Crawl Endpoints (robots.txt & sitemap.xml) ───
+  app.get('/robots.txt', (req, res) => {
+    const protocol = req.headers['x-forwarded-proto']?.toString().split(',')[0] || req.protocol;
+    const host = req.get('host') || `localhost:${PORT}`;
+    const origin = process.env.APP_URL?.replace(/\/$/, '') || `${protocol}://${host}`;
+    res.type('text/plain; charset=utf-8');
+    res.send(
+      `User-agent: *\nAllow: /\nDisallow: /api/admin/\n\nUser-agent: Googlebot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`
+    );
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const protocol = req.headers['x-forwarded-proto']?.toString().split(',')[0] || req.protocol;
+    const host = req.get('host') || `localhost:${PORT}`;
+    const origin = process.env.APP_URL?.replace(/\/$/, '') || `${protocol}://${host}`;
+    const today = new Date().toISOString().split('T')[0];
+    res.type('application/xml; charset=utf-8');
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${origin}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>`);
   });
 
   // ─── Vite Dev Middleware or Static Production Build ───

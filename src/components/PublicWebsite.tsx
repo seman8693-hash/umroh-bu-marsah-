@@ -286,13 +286,16 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       </header>
 
       <main className="flex-1">
-        {/* Hero Section (Deep Emerald Monograph Cover) */}
-        <section id="beranda" className="bg-[#0B2823] text-[#FAF8F3] border-b border-[#C9A45C]/25">
-          <div className="max-w-[1200px] mx-auto px-6 py-12 lg:py-20">
+        {/* Hero Section (Deep Emerald Monograph Cover with Radiant Makkah Glow) */}
+        <section
+          id="beranda"
+          className="bg-[#0B2823] text-[#FAF8F3] border-b border-[#C9A45C]/30 makkah-hero-radiance"
+        >
+          <div className="relative z-10 max-w-[1200px] mx-auto px-6 py-12 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
               {/* Left Column: Editorial Typography */}
               <div className="lg:col-span-7 flex flex-col justify-center">
-                <p className="text-xs font-medium tracking-[0.08em] text-[#E6C987] mb-4">
+                <p className="text-xs font-medium tracking-[0.08em] text-[#E6C987] mb-4 makkah-text-glow">
                   {settings.subtitle} · {settings.departureRange} ({settings.hijriYear})
                 </p>
                 <h1
@@ -305,7 +308,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   {settings.title}
                 </h1>
                 {settings.tagline && (
-                  <p className="font-editorial italic text-xl md:text-2xl text-[#E6C987] leading-snug mb-5 max-w-xl">
+                  <p className="font-editorial italic text-xl md:text-2xl text-[#E6C987] leading-snug mb-5 max-w-xl makkah-text-glow">
                     “{settings.tagline}”
                   </p>
                 )}
@@ -318,7 +321,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 <div className="flex flex-wrap items-center gap-5">
                   <a
                     href="#galeri"
-                    className="px-6 py-3 bg-[#C9A45C] text-[#0B2823] text-sm font-semibold rounded-lg hover:bg-[#D8B770] transition-colors whitespace-nowrap shrink-0"
+                    className="px-6 py-3 bg-[#C9A45C] text-[#0B2823] text-sm font-semibold rounded-lg hover:bg-[#D8B770] transition-colors whitespace-nowrap shrink-0 makkah-btn-shine"
                   >
                     {settings.heroPrimaryCta || 'Jelajahi Foto & Video'}
                   </a>
@@ -326,7 +329,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                     <button
                       type="button"
                       onClick={() => setSelectedMemoryIndex(firstVideoIndex)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#E6C987] hover:text-[#FAF8F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 text-sm font-medium text-[#E6C987] hover:text-[#FAF8F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer makkah-text-glow"
                     >
                       <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                       {settings.heroSecondaryCta || 'Putar Video Kenangan'}
@@ -685,9 +688,66 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           </div>
         </section>
 
+        {/* Travel Partner Showcase: Combined Aminin Travel Logo & Banner */}
+        <section id="penyelenggara" className="bg-white border-t border-[#E5E0D5]">
+          <div className="max-w-[1200px] mx-auto px-6 py-14 lg:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6">
+                <p className="text-xs font-medium text-[#8A631D] mb-2">
+                  Penyelenggara Resmi Perjalanan Ibadah
+                </p>
+                <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-[#0B2823] tracking-tight mb-3">
+                  {(settings.travelPartner || 'Aminin Travel Indonesia')
+                    .toUpperCase()
+                    .startsWith('PT')
+                    ? settings.travelPartner
+                    : `PT. ${settings.travelPartner || 'Aminin Travel Indonesia'}`}
+                </h2>
+                <p className="text-sm md:text-base text-[#4B5E58] leading-relaxed mb-5 max-w-xl">
+                  Amanah dalam setiap perjalanan, berkah dalam setiap langkah. Mendampingi
+                  perjalanan ibadah {settings.title} bersama pembimbing berlisensi dari Madinah,
+                  Makkah, hingga pegunungan Thaif.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7E77]">
+                  <span>{settings.departureRange}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{settings.hijriYear}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{settings.routeSummary}</span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl overflow-hidden border bg-[#0B2823] makkah-frame-dark">
+                  <div className="bg-white px-5 py-3.5 border-b border-[#E5E0D5] flex items-center justify-between gap-4">
+                    <SafeImage
+                      src="/assets/aistudio/image_de213b1a.png"
+                      alt="Aminin Travel Haji dan Umroh"
+                      fallbackTitle="Aminin Travel"
+                      className="h-9 sm:h-10 w-auto max-w-[210px] object-contain object-left"
+                    />
+                    <span className="text-xs font-medium text-[#6B7E77] whitespace-nowrap shrink-0">
+                      Travel Haji &amp; Umroh
+                    </span>
+                  </div>
+                  <SafeImage
+                    src="/assets/aistudio/image_b977df81.png"
+                    alt="PT. Aminin Travel Indonesia — Amanah dalam setiap perjalanan, berkah dalam setiap langkah."
+                    fallbackTitle="PT. Aminin Travel Indonesia"
+                    className="w-full aspect-[16/10] object-cover object-center block"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Family Guestbook / Doa & Ucapan */}
-        <section id="doa" className="bg-[#0B2823] text-[#FAF8F3] border-t border-[#C9A45C]/25">
-          <div className="max-w-[1200px] mx-auto px-6 py-16 lg:py-20">
+        <section
+          id="doa"
+          className="bg-[#0B2823] text-[#FAF8F3] border-t border-[#C9A45C]/30 makkah-hero-radiance"
+        >
+          <div className="relative z-10 max-w-[1200px] mx-auto px-6 py-16 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Left: Direct Prayer Form */}
               <div className="lg:col-span-5 bg-[#113730] border rounded-2xl p-6 md:p-8 makkah-frame-dark">
@@ -824,22 +884,81 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
 
       {/* Clean Footer */}
       <footer className="bg-[#081F1B] text-[#A8BCB5] border-t border-[#C9A45C]/20">
-        <div className="max-w-[1200px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <p>{settings.footerNote || `© 2026 ${settings.title} · ${settings.travelPartner}`}</p>
-          <div className="flex items-center gap-6">
-            <a href="#galeri" className="hover:text-[#E6C987] transition-colors">
-              Galeri & Video
+        <div className="max-w-[1200px] mx-auto px-6 py-7 flex flex-col lg:flex-row items-center justify-between gap-6 text-xs">
+          {/* Left: Album & Travel Partner */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+            <div className="bg-white rounded-lg px-2.5 py-1 inline-flex items-center shrink-0">
+              <SafeImage
+                src="/assets/aistudio/image_de213b1a.png"
+                alt="Aminin Travel Haji dan Umroh"
+                fallbackTitle="Aminin"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="max-w-[260px] leading-relaxed">
+              {settings.footerNote || `© 2026 ${settings.title} · ${settings.travelPartner}`}
+            </p>
+          </div>
+
+          {/* Center-Right (circled area): Jasa Pembuatan Website + Logo Solution All People */}
+          <div className="flex items-center gap-3.5 text-left">
+            <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-[#C9A45C]/45 shrink-0">
+              <SafeImage
+                src="/assets/aistudio/image_aafc6f2e.png"
+                alt="Logo Solution All People"
+                fallbackTitle="SAP"
+                className="w-full h-full object-cover object-center scale-[1.15]"
+              />
+            </div>
+            <div className="leading-snug">
+              <p className="text-[11px] font-semibold text-[#E6C987]">
+                Jasa Pembuatan Website · Solution All People
+              </p>
+              <p className="text-[11px] text-[#D7E0DC]">
+                Dibuat oleh Eman Sualeman
+              </p>
+              <p className="text-[11px] text-[#8FA49C]">
+                Lisensi Pembuatan Website · No. HP:{' '}
+                <a
+                  href="tel:085694310979"
+                  className="text-[#E6C987] hover:underline underline-offset-2 tabular-nums font-medium"
+                >
+                  085694310979
+                </a>
+              </p>
+            </div>
+          </div>
+
+          {/* Far Right: Navigation & Admin */}
+          <div className="flex items-center gap-5 shrink-0">
+            <a href="#galeri" className="hover:text-[#E6C987] transition-colors whitespace-nowrap">
+              Galeri &amp; Video
             </a>
-            <a href="#cerita" className="hover:text-[#E6C987] transition-colors">
+            <a href="#cerita" className="hover:text-[#E6C987] transition-colors whitespace-nowrap">
               Cerita
             </a>
             <button
               type="button"
               onClick={onOpenDashboard}
-              className="text-[#E6C987] hover:underline cursor-pointer"
+              className="text-[#E6C987] hover:underline cursor-pointer whitespace-nowrap"
             >
               Dashboard Admin
             </button>
+          </div>
+        </div>
+
+        <div className="border-t border-[#C9A45C]/15 bg-[#061815]">
+          <div className="max-w-[1200px] mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#8FA49C] text-center sm:text-left">
+            <p>
+              Jasa Pembuatan Website &amp; Digital Branding · Hubungi{' '}
+              <a
+                href="tel:085694310979"
+                className="text-[#D7E0DC] hover:text-[#E6C987] hover:underline tabular-nums"
+              >
+                085694310979
+              </a>
+            </p>
+            <p>SEO High · Terstruktur Schema.org &amp; Standar Indeks Google</p>
           </div>
         </div>
       </footer>
