@@ -20,7 +20,14 @@ export interface AuthStatusResponse {
 }
 
 async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    throw new Error('Server API belum aktif pada alamat ini.');
+  }
+  const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+  if (!data || typeof data !== 'object') {
+    throw new Error('Respons server tidak valid.');
+  }
   if (!res.ok) {
     throw new Error(data.error || 'Terjadi kesalahan pada server.');
   }
@@ -29,7 +36,17 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
 
 export async function fetchPublicAlbum(): Promise<AlbumBundleResponse> {
   const res = await fetch('/api/album');
-  return parseJsonOrThrow<AlbumBundleResponse>(res);
+  const data = await parseJsonOrThrow<AlbumBundleResponse>(res);
+  if (
+    !data.settings ||
+    !Array.isArray(data.memories) ||
+    !Array.isArray(data.stories) ||
+    !Array.isArray(data.itinerary) ||
+    !Array.isArray(data.prayers)
+  ) {
+    throw new Error('Struktur data album tidak lengkap.');
+  }
+  return data;
 }
 
 export async function submitPublicPrayer(payload: {

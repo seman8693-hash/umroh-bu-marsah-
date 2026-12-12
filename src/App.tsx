@@ -66,21 +66,21 @@ export default function App() {
 
       if (token && status.authenticated) {
         const bundle = await fetchAdminAlbum(token);
-        setSettings(bundle.settings);
-        setMemories(bundle.memories);
-        setStories(bundle.stories);
-        setItinerary(bundle.itinerary);
-        setPrayers(bundle.prayers);
+        setSettings(bundle.settings || DEFAULT_ALBUM_SETTINGS);
+        setMemories(Array.isArray(bundle.memories) ? bundle.memories : DEFAULT_MEMORIES);
+        setStories(Array.isArray(bundle.stories) ? bundle.stories : DEFAULT_STORIES);
+        setItinerary(Array.isArray(bundle.itinerary) ? bundle.itinerary : DEFAULT_ITINERARY);
+        setPrayers(Array.isArray(bundle.prayers) ? bundle.prayers : DEFAULT_PRAYERS);
       } else {
         if (token && !status.authenticated) {
           setAdminToken(null);
         }
         const bundle = await fetchPublicAlbum();
-        setSettings(bundle.settings);
-        setMemories(bundle.memories);
-        setStories(bundle.stories);
-        setItinerary(bundle.itinerary);
-        setPrayers(bundle.prayers);
+        setSettings(bundle.settings || DEFAULT_ALBUM_SETTINGS);
+        setMemories(Array.isArray(bundle.memories) ? bundle.memories : DEFAULT_MEMORIES);
+        setStories(Array.isArray(bundle.stories) ? bundle.stories : DEFAULT_STORIES);
+        setItinerary(Array.isArray(bundle.itinerary) ? bundle.itinerary : DEFAULT_ITINERARY);
+        setPrayers(Array.isArray(bundle.prayers) ? bundle.prayers : DEFAULT_PRAYERS);
       }
     } catch {
       // Fallback safely to bundled showcase data if API is temporarily unreachable
