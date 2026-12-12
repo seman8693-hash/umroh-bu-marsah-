@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
+import { GoogleGenAI } from '@google/genai';
 import {
   DEFAULT_ALBUM_SETTINGS,
   DEFAULT_ITINERARY,
@@ -52,6 +53,17 @@ const SESSION_SECRET =
     : crypto.randomBytes(32).toString('hex');
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+
+const aiClient = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    })
+  : null;
 
 const ALLOWED_UPLOAD_MIME: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -359,6 +371,129 @@ async function startServer(): Promise<void> {
     db.prayers.unshift(nextPrayer);
     writeDatabase(db);
     res.status(201).json(nextPrayer);
+  });
+
+  // ─── AI Assistant Route (Server-Side Gemini API) ───
+  app.post('/api/assistant/chat', async (req, res) => {
+    const ip = req.ip || 'unknown';
+    if (!checkRateLimit(`ai:${ip}`, 25, 10 * 60 * 1000)) {
+      res.status(429).json({
+        error: 'Terlalu banyak permintaan asisten dalam waktu singkat. Coba lagi sebentar.',
+      });
+      return;
+    }
+
+    if (!aiClient) {
+      res.status(503).json({
+        error:
+          'Layanan asisten AI belum aktif karena GEMINI_API_KEY belum tersedia di Settings → Secrets.',
+      });
+      return;
+    }
+
+    const body = req.body as Record<string, unknown>;
+    const userMessage = clampStr(body.message, 1500);
+    if (!userMessage) {
+      res.status(400).json({ error: 'Tuliskan pertanyaan atau permintaan terlebih dahulu.' });
+      return;
+    }
+
+    const token = extractBearerToken(req);
+    const isAdminSession = body.mode === 'dashboard' && verifySessionToken(token);
+
+    const db = readDatabase();
+    const visibleMemories = (
+      isAdminSession ? db.memories : db.memories.filter((m) => m.isPublished)
+    )
+      .slice(0, 15)
+      .map(
+        (m) =>
+          `- [${m.mediaType === 'video' ? 'Video' : 'Foto'}] ${m.title} (${m.location}, Hari ${m.dayNumber}, ${m.capturedDate}): ${m.caption}`
+      )
+      .join('\n');
+
+    const visibleStories = (isAdminSession ? db.stories : db.stories.filter((s) => s.isPublished))
+      .slice(0, 10)
+      .map((s) => `- Bab ${s.chapterNumber}: ${s.title} (${s.location}, ${s.dayRange}) — ${s.excerpt}`)
+      .join('\n');
+
+    const visibleItinerary = (
+      isAdminSession ? db.itinerary : db.itinerary.filter((d) => d.isPublished)
+    )
+      .sort((a, b) => a.dayNumber - b.dayNumber)
+      .map(
+        (d) =>
+          `- Hari ${d.dayNumber} (${d.dateLabel} / ${d.hijriLabel}, ${d.city}): ${d.title} — ${d.activities}`
+      )
+      .join('\n');
+
+    const rawHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const contents = rawHistory
+      .filter(
+        (item): item is { role: string; text: string } =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          ((item as { role?: unknown }).role === 'user' ||
+            (item as { role?: unknown }).role === 'model') &&
+          typeof (item as { text?: unknown }).text === 'string'
+      )
+      .map((item) => ({
+        role: item.role === 'model' ? 'model' : 'user',
+        parts: [{ text: clampStr(item.text, 1500) }],
+      }))
+      .filter((item) => item.parts[0].text.length > 0);
+
+    contents.push({
+      role: 'user',
+      parts: [{ text: userMessage }],
+    });
+
+    const systemInstruction = [
+      `Kamu adalah Asisten AI pendamping yang ramah, santun, dan membantu untuk album kenangan "${db.settings.title}" (${db.settings.departureRange} / ${db.settings.hijriYear}) bersama ${db.settings.travelPartner}.`,
+      isAdminSession
+        ? 'Pengguna saat ini adalah Admin pengelola album di Dashboard. Bantu mereka menyusun kalimat narasi, prakata, judul, caption foto/video, cerita perjalanan, atau doa keluarga yang hangat dalam bahasa Indonesia yang indah dan siap pakai.'
+        : 'Pengguna saat ini adalah pengunjung atau keluarga di halaman website album. Bantu menjawab pertanyaan seputar jadwal perjalanan, lokasi ziarah, cerita kenangan, serta bantu menuliskan untaian doa dan ucapan hangat untuk Ibu Marsah.',
+      'Jawablah dengan ringkas, jelas, dan tertata rapi menggunakan bahasa Indonesia yang hangat dan sopan. Jangan mengarang fakta di luar data album berikut bila ditanya detail perjalanan:',
+      `\nIdentitas Album:\nJudul: ${db.settings.title}\nSubjudul: ${db.settings.subtitle}\nMotto: ${db.settings.tagline}\nDeskripsi: ${db.settings.description}\nRute: ${db.settings.routeSummary}`,
+      `\nJadwal Perjalanan:\n${visibleItinerary}`,
+      `\nRingkasan Cerita:\n${visibleStories}`,
+      `\nDaftar Dokumentasi:\n${visibleMemories}`,
+    ].join('\n');
+
+    try {
+      const response = await aiClient.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction,
+        },
+      });
+      const reply = (response.text || '').trim();
+      if (!reply) {
+        res.status(502).json({ error: 'Asisten AI tidak mengembalikan jawaban. Silakan coba lagi.' });
+        return;
+      }
+      res.json({ reply });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal menghubungi layanan AI.';
+      const status =
+        typeof (err as { status?: unknown })?.status === 'number'
+          ? ((err as { status: number }).status)
+          : 500;
+      if (status === 400 || status === 403 || msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED')) {
+        res.status(403).json({
+          error: 'Kunci API Gemini belum valid. Periksa GEMINI_API_KEY di panel Settings → Secrets.',
+        });
+        return;
+      }
+      if (status === 429 || msg.includes('RESOURCE_EXHAUSTED')) {
+        res.status(429).json({
+          error: 'Batas kuota permintaan AI sedang penuh. Tunggu sebentar lalu coba lagi.',
+        });
+        return;
+      }
+      res.status(502).json({ error: 'Terjadi gangguan saat memproses jawaban AI. Coba lagi.' });
+    }
   });
 
   // ─── Admin Auth Routes (Password Only, No Public Sign-Up) ───

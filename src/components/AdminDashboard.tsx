@@ -1330,7 +1330,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                   <div className="md:col-span-4">
-                    <div className="aspect-[4/5] rounded-xl overflow-hidden border border-[#E5E0D5] bg-[#0B2823]">
+                    <div className="aspect-[4/5] rounded-xl overflow-hidden border bg-[#0B2823] makkah-frame-dark">
                       <SafeImage
                         src={settingsForm.coverImageUrl}
                         alt="Pratinjau gambar sampul album"

@@ -337,7 +337,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
 
               {/* Right Column: Physical Commemorative Book Cover Showcase */}
               <div className="lg:col-span-5 flex">
-                <div className="w-full rounded-2xl overflow-hidden border border-[#C9A45C]/35 bg-[#081F1B] min-h-[360px]">
+                <div className="w-full rounded-2xl overflow-hidden border bg-[#081F1B] min-h-[360px] makkah-frame-dark">
                   <SafeImage
                     src={settings.coverImageUrl}
                     alt="Sampul Album Kenangan Umroh Ibu Marsah di Tanah Suci"
@@ -385,11 +385,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         {/* Custom Editorial Foreword & Narratives */}
         {settings.narratives && settings.narratives.length > 0 && (
           <section className="bg-white border-b border-[#E5E0D5]">
-            <div className="max-w-[1200px] mx-auto px-6 py-12 lg:py-16 space-y-10">
+            <div className="max-w-[1200px] mx-auto px-6 py-12 lg:py-16 space-y-6">
               {settings.narratives.map((block) => (
                 <article
                   key={block.id}
-                  className="max-w-3xl border-l-2 border-[#C9A45C] pl-6 py-1 space-y-2"
+                  className="max-w-3xl bg-[#FAF8F3] border rounded-2xl p-6 md:p-8 space-y-2 makkah-frame"
                 >
                   {block.eyebrow && (
                     <p className="text-xs font-medium text-[#8A631D]">{block.eyebrow}</p>
@@ -517,7 +517,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedMemoryIndex(idx)}
-                    className={`group relative text-left rounded-2xl overflow-hidden border border-[#E5E0D5] bg-[#0B2823] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D34] cursor-pointer ${
+                    className={`group relative text-left rounded-2xl overflow-hidden border bg-[#0B2823] makkah-frame-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F3D34] cursor-pointer ${
                       isLead ? 'md:col-span-2 md:row-span-2' : 'col-span-1 row-span-1'
                     }`}
                   >
@@ -597,7 +597,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
               {stories.map((story) => (
                 <article
                   key={story.id}
-                  className="bg-[#FAF8F3] border border-[#E5E0D5] rounded-2xl overflow-hidden flex flex-col"
+                  className="bg-[#FAF8F3] border rounded-2xl overflow-hidden flex flex-col makkah-frame"
                 >
                   <div className="h-56 overflow-hidden border-b border-[#E5E0D5]">
                     <SafeImage
@@ -652,7 +652,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             )}
           </div>
 
-          <div className="bg-white border border-[#E5E0D5] rounded-2xl divide-y divide-[#E5E0D5]">
+          <div className="bg-white border rounded-2xl divide-y divide-[#E5E0D5] overflow-hidden makkah-frame">
             {itinerary.map((day) => (
               <div
                 key={day.id}
@@ -690,7 +690,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           <div className="max-w-[1200px] mx-auto px-6 py-16 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Left: Direct Prayer Form */}
-              <div className="lg:col-span-5 bg-[#113730] border border-[#C9A45C]/25 rounded-2xl p-6 md:p-8">
+              <div className="lg:col-span-5 bg-[#113730] border rounded-2xl p-6 md:p-8 makkah-frame-dark">
                 {settings.prayerEyebrow && (
                   <p className="text-xs font-medium text-[#E6C987] mb-2">
                     {settings.prayerEyebrow}
@@ -804,7 +804,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                     {prayers.map((prayer) => (
                       <article
                         key={prayer.id}
-                        className="bg-[#113730]/70 border border-[#C9A45C]/20 rounded-2xl p-6"
+                        className="bg-[#113730]/75 border rounded-2xl p-6 makkah-frame-dark"
                       >
                         <p className="text-xs font-medium text-[#E6C987] mb-2">
                           {prayer.senderName} · {prayer.relation}
@@ -854,7 +854,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           onClick={() => setSelectedMemoryIndex(null)}
         >
           <div
-            className="relative max-w-5xl w-full bg-[#0B2823] text-[#FAF8F3] rounded-2xl overflow-hidden border border-[#C9A45C]/30 grid grid-cols-1 lg:grid-cols-12"
+            className="relative max-w-5xl w-full bg-[#0B2823] text-[#FAF8F3] rounded-2xl overflow-hidden border grid grid-cols-1 lg:grid-cols-12 makkah-frame-dark"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -974,7 +974,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           onClick={() => setSelectedStory(null)}
         >
           <div
-            className="max-w-3xl w-full bg-[#FAF8F3] text-[#132A24] rounded-2xl overflow-hidden border border-[#E5E0D5] my-auto max-h-[90vh] flex flex-col"
+            className="max-w-3xl w-full bg-[#FAF8F3] text-[#132A24] rounded-2xl overflow-hidden border my-auto max-h-[90vh] flex flex-col makkah-frame"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-56 shrink-0">

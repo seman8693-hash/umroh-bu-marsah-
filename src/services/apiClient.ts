@@ -234,3 +234,29 @@ export async function uploadMediaFile(
   });
   return parseJsonOrThrow<{ url: string; mediaType: 'photo' | 'video' }>(res);
 }
+
+export interface AssistantChatMessage {
+  role: 'user' | 'model';
+  text: string;
+}
+
+export async function sendAssistantChat(payload: {
+  message: string;
+  history: AssistantChatMessage[];
+  mode: 'website' | 'dashboard';
+  token?: string | null;
+}): Promise<{ reply: string }> {
+  const res = await fetch('/api/assistant/chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(payload.token ? { Authorization: `Bearer ${payload.token}` } : {}),
+    },
+    body: JSON.stringify({
+      message: payload.message,
+      history: payload.history,
+      mode: payload.mode,
+    }),
+  });
+  return parseJsonOrThrow<{ reply: string }>(res);
+}

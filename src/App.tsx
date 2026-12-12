@@ -36,6 +36,7 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicWebsite } from './components/PublicWebsite';
 import { AdminDashboard } from './components/AdminDashboard';
+import { AiAssistantSidebar } from './components/AiAssistantSidebar';
 
 export default function App() {
   const [viewMode, setViewMode] = useState<'website' | 'dashboard'>(() =>
@@ -247,6 +248,11 @@ export default function App() {
           }}
         />
       )}
+      <AiAssistantSidebar
+        mode={viewMode}
+        albumTitle={settings.title}
+        adminToken={adminToken}
+      />
     </ErrorBoundary>
   );
 }
