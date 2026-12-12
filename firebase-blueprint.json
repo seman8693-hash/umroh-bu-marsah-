@@ -1,0 +1,484 @@
+{
+  "entities": {
+    "AlbumSettings": {
+      "title": "AlbumSettings",
+      "description": "Global metadata and cover configuration for Umroh Ibu Marsah commemorative album.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Main album title"
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Album subtitle kicker"
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Poetic tagline"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Short narrative description"
+        },
+        "travelPartner": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Travel agency name"
+        },
+        "departureRange": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Departure and return dates"
+        },
+        "hijriYear": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Hijri year label"
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Hero album cover image path or URL"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the album settings are publicly visible"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who updated settings"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "tagline",
+        "description",
+        "travelPartner",
+        "departureRange",
+        "hijriYear",
+        "coverImageUrl",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Photo or video memory from the Umroh pilgrimage.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["photo", "video"]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "location": {
+          "type": "string",
+          "enum": ["Madinah", "Makkah", "Thaif", "Jeddah", "Perjalanan"]
+        },
+        "dayNumber": {
+          "type": "number"
+        },
+        "capturedDate": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "cameraNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "mediaType",
+        "mediaUrl",
+        "thumbnailUrl",
+        "location",
+        "dayNumber",
+        "capturedDate",
+        "caption",
+        "cameraNote",
+        "isFeatured",
+        "isPublished",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoryChapter": {
+      "title": "StoryChapter",
+      "description": "Narrative journal chapter capturing Ibu Marsah's spiritual reflections.",
+      "type": "object",
+      "properties": {
+        "chapterNumber": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "dayRange": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 8000
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "chapterNumber",
+        "title",
+        "location",
+        "dayRange",
+        "excerpt",
+        "content",
+        "coverImageUrl",
+        "isPublished",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItineraryDay": {
+      "title": "ItineraryDay",
+      "description": "Daily pilgrimage schedule and reflection entry.",
+      "type": "object",
+      "properties": {
+        "dayNumber": {
+          "type": "number"
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "hijriLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "activities": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "reflection": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "dayNumber",
+        "dateLabel",
+        "hijriLabel",
+        "city",
+        "title",
+        "activities",
+        "reflection",
+        "isPublished",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FamilyPrayer": {
+      "title": "FamilyPrayer",
+      "description": "Prayers and heartfelt messages left by family and friends.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "relation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 800
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderName",
+        "relation",
+        "message",
+        "isPublished",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII public display record for signed-in contributors.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "displayName",
+        "photoUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII record containing verified email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted administrator grant record managed by the primary owner.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "displayName",
+        "email",
+        "grantedBy",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/albumSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AlbumSettings" },
+      "description": "Global album header, cover, and travel metadata."
+    },
+    "/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Curated photos and videos from the Umroh pilgrimage."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryChapter" },
+      "description": "Written chapters and spiritual reflections."
+    },
+    "/itinerary/{dayId}": {
+      "schema": { "$ref": "#/entities/ItineraryDay" },
+      "description": "Day-by-day Umroh Plus Ziarah Thaif schedule."
+    },
+    "/prayers/{prayerId}": {
+      "schema": { "$ref": "#/entities/FamilyPrayer" },
+      "description": "Public guestbook prayers and well-wishes from family."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public non-PII user display name and avatar."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII subcollection storing user email."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized album administrator accounts."
+    }
+  }
+}

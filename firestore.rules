@@ -1,0 +1,362 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Global Hardened Primitives ───
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isPrimaryOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'seman8693@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ─── Validation Blueprints ───
+    function isValidAlbumSettings(data) {
+      return data.keys().hasAll([
+        'title', 'subtitle', 'tagline', 'description', 'travelPartner',
+        'departureRange', 'hijriYear', 'coverImageUrl', 'isPublished',
+        'updatedBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'subtitle', 'tagline', 'description', 'travelPartner',
+        'departureRange', 'hijriYear', 'coverImageUrl', 'isPublished',
+        'updatedBy', 'createdAt', 'updatedAt'
+      ])
+      && isBoundedString(data.title, 3, 120)
+      && isBoundedString(data.subtitle, 3, 120)
+      && isBoundedString(data.tagline, 3, 200)
+      && isBoundedString(data.description, 5, 500)
+      && isBoundedString(data.travelPartner, 2, 120)
+      && isBoundedString(data.departureRange, 3, 100)
+      && isBoundedString(data.hijriYear, 2, 40)
+      && isBoundedString(data.coverImageUrl, 1, 600)
+      && data.isPublished is bool
+      && isValidId(data.updatedBy)
+      && data.updatedBy == request.auth.uid
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll([
+        'title', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'location',
+        'dayNumber', 'capturedDate', 'caption', 'cameraNote',
+        'isFeatured', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'location',
+        'dayNumber', 'capturedDate', 'caption', 'cameraNote',
+        'isFeatured', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ])
+      && isBoundedString(data.title, 2, 140)
+      && data.mediaType in ['photo', 'video']
+      && isBoundedString(data.mediaUrl, 1, 600)
+      && isBoundedString(data.thumbnailUrl, 0, 600)
+      && data.location in ['Madinah', 'Makkah', 'Thaif', 'Jeddah', 'Perjalanan']
+      && (data.dayNumber is int || data.dayNumber is float)
+      && data.dayNumber >= 1 && data.dayNumber <= 30
+      && isBoundedString(data.capturedDate, 2, 40)
+      && isBoundedString(data.caption, 2, 1000)
+      && isBoundedString(data.cameraNote, 0, 120)
+      && data.isFeatured is bool
+      && data.isPublished is bool
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasAll([
+        'chapterNumber', 'title', 'location', 'dayRange', 'excerpt',
+        'content', 'coverImageUrl', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'chapterNumber', 'title', 'location', 'dayRange', 'excerpt',
+        'content', 'coverImageUrl', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ])
+      && (data.chapterNumber is int || data.chapterNumber is float)
+      && data.chapterNumber >= 1 && data.chapterNumber <= 99
+      && isBoundedString(data.title, 3, 160)
+      && isBoundedString(data.location, 2, 80)
+      && isBoundedString(data.dayRange, 2, 60)
+      && isBoundedString(data.excerpt, 5, 400)
+      && isBoundedString(data.content, 10, 8000)
+      && isBoundedString(data.coverImageUrl, 1, 600)
+      && data.isPublished is bool
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidItineraryDay(data) {
+      return data.keys().hasAll([
+        'dayNumber', 'dateLabel', 'hijriLabel', 'city', 'title',
+        'activities', 'reflection', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'dayNumber', 'dateLabel', 'hijriLabel', 'city', 'title',
+        'activities', 'reflection', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+      ])
+      && (data.dayNumber is int || data.dayNumber is float)
+      && data.dayNumber >= 1 && data.dayNumber <= 30
+      && isBoundedString(data.dateLabel, 2, 60)
+      && isBoundedString(data.hijriLabel, 2, 60)
+      && isBoundedString(data.city, 2, 80)
+      && isBoundedString(data.title, 3, 160)
+      && isBoundedString(data.activities, 5, 1500)
+      && isBoundedString(data.reflection, 0, 600)
+      && data.isPublished is bool
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPrayer(data) {
+      return data.keys().hasAll([
+        'senderName', 'relation', 'message', 'isPublished',
+        'authorId', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'senderName', 'relation', 'message', 'isPublished',
+        'authorId', 'createdAt', 'updatedAt'
+      ])
+      && isBoundedString(data.senderName, 2, 80)
+      && isBoundedString(data.relation, 2, 80)
+      && isBoundedString(data.message, 3, 800)
+      && data.isPublished is bool
+      && isValidId(data.authorId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['displayName', 'photoUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'photoUrl', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.photoUrl, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['email', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'updatedAt'])
+        && isBoundedString(data.email, 3, 160)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['displayName', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'grantedBy', 'createdAt'])
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.email, 3, 160)
+        && isValidId(data.grantedBy)
+        && data.grantedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // ─── Connection Test Gate ───
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ─── Album Settings ───
+    match /albumSettings/{settingId} {
+      allow get: if isValidId(settingId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidAlbumSettings(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidAlbumSettings(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'tagline', 'description', 'travelPartner',
+          'departureRange', 'hijriYear', 'coverImageUrl', 'isPublished',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // ─── Gallery Memories (Photos & Videos) ───
+    match /memories/{memoryId} {
+      allow get: if isValidId(memoryId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(memoryId)
+        && isValidMemory(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(memoryId)
+        && isValidMemory(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'location',
+          'dayNumber', 'capturedDate', 'caption', 'cameraNote',
+          'isFeatured', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(memoryId);
+    }
+
+    // ─── Story Chapters ───
+    match /stories/{storyId} {
+      allow get: if isValidId(storyId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(storyId)
+        && isValidStory(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(storyId)
+        && isValidStory(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'chapterNumber', 'title', 'location', 'dayRange', 'excerpt',
+          'content', 'coverImageUrl', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(storyId);
+    }
+
+    // ─── Daily Itinerary ───
+    match /itinerary/{dayId} {
+      allow get: if isValidId(dayId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(dayId)
+        && isValidItineraryDay(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(dayId)
+        && isValidItineraryDay(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dayNumber', 'dateLabel', 'hijriLabel', 'city', 'title',
+          'activities', 'reflection', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(dayId);
+    }
+
+    // ─── Family Prayers / Guestbook ───
+    match /prayers/{prayerId} {
+      allow get: if isValidId(prayerId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(prayerId)
+        && isValidPrayer(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().isPublished == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(prayerId)
+        && isValidPrayer(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'senderName', 'relation', 'message', 'isPublished', 'updatedAt'
+          ])) ||
+          (existing().authorId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'senderName', 'relation', 'message', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(prayerId) && (isAdmin() || (isVerifiedUser() && existing().authorId == request.auth.uid));
+    }
+
+    // ─── Users (Split Public + Isolated Private PII) ───
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivate(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivate(incoming())
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+    }
+
+    // ─── Trusted Admins Registry ───
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isPrimaryOwner()
+        && isValidId(userId)
+        && isValidAdminMember(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isPrimaryOwner() && isValidId(userId);
+    }
+  }
+}

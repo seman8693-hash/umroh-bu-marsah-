@@ -1,0 +1,6 @@
+{
+  "name": "Umroh Ibu Marsah di Tanah Suci",
+  "description": "Album kenangan perjalanan suci, galeri foto dan video, cerita ibadah, serta dashboard pengelola dokumentasi Umroh Ibu Marsah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
