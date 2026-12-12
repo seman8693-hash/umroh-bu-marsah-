@@ -154,17 +154,56 @@ function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
+function resolveKv(env: CfEnv): CfKVNamespace | undefined {
+  if (env.ALBUM_KV && typeof env.ALBUM_KV.get === 'function') {
+    return env.ALBUM_KV;
+  }
+  const record = env as Record<string, unknown>;
+  for (const [key, val] of Object.entries(record)) {
+    if (key === 'ASSETS' || key === 'ALBUM_MEDIA' || !val || typeof val !== 'object') continue;
+    const candidate = val as Partial<CfKVNamespace>;
+    if (
+      typeof candidate.get === 'function' &&
+      typeof candidate.put === 'function' &&
+      typeof candidate.getWithMetadata === 'function'
+    ) {
+      return candidate as CfKVNamespace;
+    }
+  }
+  return undefined;
+}
+
+function resolveR2(env: CfEnv): CfR2Bucket | undefined {
+  if (env.ALBUM_MEDIA && typeof env.ALBUM_MEDIA.get === 'function') {
+    return env.ALBUM_MEDIA;
+  }
+  const record = env as Record<string, unknown>;
+  for (const [key, val] of Object.entries(record)) {
+    if (key === 'ASSETS' || key === 'ALBUM_KV' || !val || typeof val !== 'object') continue;
+    const candidate = val as Partial<CfR2Bucket> & { getWithMetadata?: unknown };
+    if (
+      typeof candidate.get === 'function' &&
+      typeof candidate.put === 'function' &&
+      typeof candidate.getWithMetadata !== 'function'
+    ) {
+      return candidate as CfR2Bucket;
+    }
+  }
+  return undefined;
+}
+
 async function getSessionSecret(env: CfEnv): Promise<string> {
   if (env.SESSION_SECRET && env.SESSION_SECRET.trim().length >= 16) {
     return env.SESSION_SECRET.trim();
   }
-  if (env.ALBUM_KV) {
-    const existing = await env.ALBUM_KV.get(SECRET_KEY, 'text');
+  const kv = resolveKv(env);
+  if (kv) {
+    const existing = await kv.get(SECRET_KEY, 'text');
     if (existing && existing.length >= 32) return existing;
     const random = new Uint8Array(32);
     crypto.getRandomValues(random);
     const created = bytesToHex(random);
-    await env.ALBUM_KV.put(SECRET_KEY, created);
+    await kv.put(SECRET_KEY, created);
     return created;
   }
   return 'fallback-ephemeral-secret-bind-kv-for-persistence';
@@ -283,11 +322,12 @@ function buildDefaultDatabase(): AlbumDatabase {
 }
 
 async function readDatabase(env: CfEnv): Promise<AlbumDatabase> {
-  if (!env.ALBUM_KV) return buildDefaultDatabase();
-  const parsed = await env.ALBUM_KV.get<Partial<AlbumDatabase>>(DB_KEY, 'json');
+  const kv = resolveKv(env);
+  if (!kv) return buildDefaultDatabase();
+  const parsed = await kv.get<Partial<AlbumDatabase>>(DB_KEY, 'json');
   if (!parsed) {
     const initial = buildDefaultDatabase();
-    await env.ALBUM_KV.put(DB_KEY, JSON.stringify(initial));
+    await kv.put(DB_KEY, JSON.stringify(initial));
     return initial;
   }
   return {
@@ -306,10 +346,11 @@ async function readDatabase(env: CfEnv): Promise<AlbumDatabase> {
 }
 
 async function writeDatabase(env: CfEnv, db: AlbumDatabase): Promise<void> {
-  if (!env.ALBUM_KV) {
+  const kv = resolveKv(env);
+  if (!kv) {
     throw new Error('Binding KV "ALBUM_KV" belum ditambahkan di pengaturan Cloudflare.');
   }
-  await env.ALBUM_KV.put(DB_KEY, JSON.stringify(db));
+  await kv.put(DB_KEY, JSON.stringify(db));
 }
 
 function clampStr(val: unknown, max: number): string {
@@ -398,6 +439,8 @@ export async function handleCloudflareRequest(
   const url = new URL(request.url);
   const pathname = url.pathname;
   const method = request.method.toUpperCase();
+  const kv = resolveKv(env);
+  const r2 = resolveR2(env);
 
   // ─── SEO Endpoints ───
   if (method === 'GET' && pathname === '/robots.txt') {
@@ -434,8 +477,8 @@ export async function handleCloudflareRequest(
     const ext = `.${filename.split('.').pop()?.toLowerCase() || 'jpg'}`;
     const fallbackType = EXT_CONTENT_TYPE[ext] || 'application/octet-stream';
 
-    if (env.ALBUM_MEDIA) {
-      const obj = await env.ALBUM_MEDIA.get(`uploads/${filename}`);
+    if (r2) {
+      const obj = await r2.get(`uploads/${filename}`);
       if (obj) {
         return new Response(obj.body, {
           headers: {
@@ -446,8 +489,8 @@ export async function handleCloudflareRequest(
       }
     }
 
-    if (env.ALBUM_KV) {
-      const { value, metadata } = await env.ALBUM_KV.getWithMetadata<{ contentType?: string }>(
+    if (kv) {
+      const { value, metadata } = await kv.getWithMetadata<{ contentType?: string }>(
         `upload:${filename}`,
         'arrayBuffer'
       );
@@ -474,8 +517,10 @@ export async function handleCloudflareRequest(
       ok: true,
       service: 'umroh-ibu-marsah',
       runtime: 'cloudflare',
-      kvBound: Boolean(env.ALBUM_KV),
-      r2Bound: Boolean(env.ALBUM_MEDIA),
+      kvBound: Boolean(kv),
+      r2Bound: Boolean(r2),
+      hasAdminPasswordEnv: Boolean((env.ADMIN_PASSWORD || '').trim()),
+      hasGeminiKeyEnv: Boolean((env.GEMINI_API_KEY || '').trim()),
     });
   }
 
@@ -498,7 +543,7 @@ export async function handleCloudflareRequest(
   }
 
   if (method === 'POST' && pathname === '/api/prayers') {
-    if (!env.ALBUM_KV) {
+    if (!kv) {
       return jsonResponse(
         { error: 'Binding KV "ALBUM_KV" belum ditambahkan di pengaturan Cloudflare.' },
         503
@@ -699,7 +744,7 @@ export async function handleCloudflareRequest(
 
   if (method === 'GET' && pathname === '/api/auth/status') {
     const token = extractBearerToken(request);
-    const storedAuth = env.ALBUM_KV ? await env.ALBUM_KV.get<AdminAuthStore>(AUTH_KEY, 'json') : null;
+    const storedAuth = kv ? await kv.get<AdminAuthStore>(AUTH_KEY, 'json') : null;
     return jsonResponse({
       hasPasswordConfigured: envAdminPass.length > 0 || storedAuth !== null,
       authenticated: await verifySessionToken(token, env),
@@ -707,13 +752,16 @@ export async function handleCloudflareRequest(
   }
 
   if (method === 'POST' && pathname === '/api/auth/setup') {
-    if (!env.ALBUM_KV) {
+    if (!kv) {
       return jsonResponse(
-        { error: 'Binding KV "ALBUM_KV" belum ditambahkan di pengaturan Cloudflare.' },
+        {
+          error:
+            'Binding KV "ALBUM_KV" belum terbaca di deployment aktif. Pastikan sudah ditambah di Settings -> Bindings (Production & Preview) lalu klik Retry deployment.',
+        },
         503
       );
     }
-    const existingAuth = await env.ALBUM_KV.get<AdminAuthStore>(AUTH_KEY, 'json');
+    const existingAuth = await kv.get<AdminAuthStore>(AUTH_KEY, 'json');
     if (envAdminPass.length > 0 || existingAuth !== null) {
       return jsonResponse({ error: 'Password admin sudah ditetapkan sebelumnya.' }, 403);
     }
@@ -726,7 +774,7 @@ export async function handleCloudflareRequest(
       );
     }
     const store = await hashAdminPassword(password);
-    await env.ALBUM_KV.put(AUTH_KEY, JSON.stringify(store));
+    await kv.put(AUTH_KEY, JSON.stringify(store));
     const token = await createSessionToken(env);
     return jsonResponse({ token }, 201);
   }
@@ -745,17 +793,17 @@ export async function handleCloudflareRequest(
       return jsonResponse({ token: await createSessionToken(env) });
     }
 
-    if (!env.ALBUM_KV) {
+    if (!kv) {
       return jsonResponse(
         {
           error:
-            'Tambahkan ADMIN_PASSWORD atau binding KV "ALBUM_KV" di pengaturan Cloudflare untuk login admin.',
+            'Tambahkan ADMIN_PASSWORD atau binding KV "ALBUM_KV" di pengaturan Cloudflare lalu lakukan deployment ulang.',
         },
         503
       );
     }
 
-    const store = await env.ALBUM_KV.get<AdminAuthStore>(AUTH_KEY, 'json');
+    const store = await kv.get<AdminAuthStore>(AUTH_KEY, 'json');
     if (!store) {
       return jsonResponse(
         { error: 'Password admin belum diatur. Silakan buat password admin terlebih dahulu.' },
@@ -795,12 +843,12 @@ export async function handleCloudflareRequest(
     }
 
     const filename = `${crypto.randomUUID()}${ext}`;
-    if (env.ALBUM_MEDIA) {
-      await env.ALBUM_MEDIA.put(`uploads/${filename}`, buf, {
+    if (r2) {
+      await r2.put(`uploads/${filename}`, buf, {
         httpMetadata: { contentType },
       });
-    } else if (env.ALBUM_KV) {
-      await env.ALBUM_KV.put(`upload:${filename}`, buf, {
+    } else if (kv) {
+      await kv.put(`upload:${filename}`, buf, {
         metadata: { contentType },
       });
     } else {
