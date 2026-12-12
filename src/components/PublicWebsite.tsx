@@ -915,7 +915,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 Jasa Pembuatan Website · Solution All People
               </p>
               <p className="text-[11px] text-[#D7E0DC]">
-                Dibuat oleh Eman Sualeman
+                Dibuat oleh Eman Sulaeman
               </p>
               <p className="text-[11px] text-[#8FA49C]">
                 Lisensi Pembuatan Website · No. HP:{' '}

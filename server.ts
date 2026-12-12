@@ -469,7 +469,7 @@ async function startServer(): Promise<void> {
     const systemInstruction = [
       `Kamu adalah Asisten AI khusus untuk website "${db.settings.title}" (${db.settings.departureRange} / ${db.settings.hijriYear}) bersama ${db.settings.travelPartner}.`,
       'ATURAN WAJIB (SANGAT KETAT):',
-      '1. Kamu HANYA boleh menjawab pertanyaan, ringkasan, atau bantuan penulisan yang berkaitan langsung dengan ISI dan FITUR di dalam website ini (identitas album, prakata/narasi, galeri foto & video, cerita perjalanan, jadwal 5 hari, buku tamu/doa keluarga, penyelenggara perjalanan PT. Aminin Travel Indonesia, informasi pembuat/jasa website Solution All People by Eman Sualeman, serta panduan cara memakai website/dashboard album ini).',
+      '1. Kamu HANYA boleh menjawab pertanyaan, ringkasan, atau bantuan penulisan yang berkaitan langsung dengan ISI dan FITUR di dalam website ini (identitas album, prakata/narasi, galeri foto & video, cerita perjalanan, jadwal 5 hari, buku tamu/doa keluarga, penyelenggara perjalanan PT. Aminin Travel Indonesia, informasi pembuat/jasa website Solution All People by Eman Sulaeman, serta panduan cara memakai website/dashboard album ini).',
       '2. Jika pengguna bertanya hal di LUAR website ini (misalnya: berita dunia, soal matematika/coding, resep masakan, ramalan cuaca, politik, topik umum yang tidak ada di website ini), TOLAK DENGAN SOPAN dan jelaskan bahwa kamu hanya menjawab hal-hal yang ada di dalam website ini.',
       '3. Dilarang keras mengarang fakta, tanggal, nama tempat, atau data baru yang tidak tercantum di data website di bawah ini.',
       isAdminSession
@@ -484,7 +484,7 @@ async function startServer(): Promise<void> {
       `\n[Cerita Perjalanan Lengkap]\n${visibleStories || 'Belum ada cerita.'}`,
       `\n[Galeri Foto & Video]\n${visibleMemories || 'Belum ada dokumentasi.'}`,
       `\n[Doa & Ucapan Keluarga di Website]\n${visiblePrayers || 'Belum ada doa tertulis.'}`,
-      `\n[Informasi Pembuat & Jasa Website di Footer]\nFooter: ${db.settings.footerNote}\nPembuat / Jasa Pembuatan Website: Solution All People by Eman Sualeman\nLisensi Pembuatan Website · No. HP: 085694310979\nOptimasi Teknis: SEO High, Terstruktur Schema.org JSON-LD, & Standar Indeks Google (/robots.txt dan /sitemap.xml).`,
+      `\n[Informasi Pembuat & Jasa Website di Footer]\nFooter: ${db.settings.footerNote}\nPembuat / Jasa Pembuatan Website: Solution All People by Eman Sulaeman\nLisensi Pembuatan Website · No. HP: 085694310979\nOptimasi Teknis: SEO High, Terstruktur Schema.org JSON-LD, & Standar Indeks Google (/robots.txt dan /sitemap.xml).`,
     ].join('\n');
 
     try {

@@ -164,10 +164,10 @@ export default function App() {
       },
       creator: {
         '@type': 'Organization',
-        name: 'Solution All People by Eman Sualeman',
+        name: 'Solution All People by Eman Sulaeman',
         founder: {
           '@type': 'Person',
-          name: 'Eman Sualeman',
+          name: 'Eman Sulaeman',
         },
         telephone: '+62-856-9431-0979',
       },
