@@ -269,9 +269,47 @@ function checkRateLimit(key: string, maxRequests: number, windowMs: number): boo
   return true;
 }
 
+function getClientIp(req: Request): string {
+  const cfIp = req.headers['cf-connecting-ip'];
+  if (typeof cfIp === 'string' && cfIp.trim()) return cfIp.trim();
+  const trueClientIp = req.headers['true-client-ip'];
+  if (typeof trueClientIp === 'string' && trueClientIp.trim()) return trueClientIp.trim();
+  return req.ip || 'unknown';
+}
+
+function getPublicOrigin(req: Request): string {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+  let protocol = req.headers['x-forwarded-proto']?.toString().split(',')[0]?.trim() || req.protocol;
+  const cfVisitor = req.headers['cf-visitor'];
+  if (typeof cfVisitor === 'string') {
+    try {
+      const parsed = JSON.parse(cfVisitor) as { scheme?: string };
+      if (parsed.scheme === 'https' || parsed.scheme === 'http') {
+        protocol = parsed.scheme;
+      }
+    } catch {
+      // Ignore malformed CF-Visitor header
+    }
+  }
+  const host =
+    req.headers['x-forwarded-host']?.toString().split(',')[0]?.trim() ||
+    req.get('host') ||
+    `localhost:${PORT}`;
+  return `${protocol}://${host}`;
+}
+
 async function startServer(): Promise<void> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', true);
+
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    next();
+  });
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, service: 'umroh-ibu-marsah' });
+  });
 
   // Binary upload route MUST come before express.json() so raw binary buffers work
   app.post(
@@ -319,6 +357,7 @@ async function startServer(): Promise<void> {
       res.status(404).end();
       return;
     }
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.sendFile(resolved);
   });
 
@@ -343,7 +382,7 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/prayers', (req, res) => {
-    const ip = req.ip || 'unknown';
+    const ip = getClientIp(req);
     if (!checkRateLimit(`prayer:${ip}`, 10, 10 * 60 * 1000)) {
       res.status(429).json({ error: 'Terlalu banyak kiriman doa dalam waktu singkat. Coba lagi nanti.' });
       return;
@@ -375,7 +414,7 @@ async function startServer(): Promise<void> {
 
   // ─── AI Assistant Route (Server-Side Gemini API) ───
   app.post('/api/assistant/chat', async (req, res) => {
-    const ip = req.ip || 'unknown';
+    const ip = getClientIp(req);
     if (!checkRateLimit(`ai:${ip}`, 25, 10 * 60 * 1000)) {
       res.status(429).json({
         error: 'Terlalu banyak permintaan asisten dalam waktu singkat. Coba lagi sebentar.',
@@ -557,7 +596,7 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/auth/login', (req, res) => {
-    const ip = req.ip || 'unknown';
+    const ip = getClientIp(req);
     if (!checkRateLimit(`login:${ip}`, 15, 10 * 60 * 1000)) {
       res.status(429).json({ error: 'Terlalu banyak percobaan login. Tunggu 10 menit lalu coba lagi.' });
       return;
@@ -983,9 +1022,7 @@ async function startServer(): Promise<void> {
 
   // ─── SEO Crawl Endpoints (robots.txt & sitemap.xml) ───
   app.get('/robots.txt', (req, res) => {
-    const protocol = req.headers['x-forwarded-proto']?.toString().split(',')[0] || req.protocol;
-    const host = req.get('host') || `localhost:${PORT}`;
-    const origin = process.env.APP_URL?.replace(/\/$/, '') || `${protocol}://${host}`;
+    const origin = getPublicOrigin(req);
     res.type('text/plain; charset=utf-8');
     res.send(
       `User-agent: *\nAllow: /\nDisallow: /api/admin/\n\nUser-agent: Googlebot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`
@@ -993,9 +1030,7 @@ async function startServer(): Promise<void> {
   });
 
   app.get('/sitemap.xml', (req, res) => {
-    const protocol = req.headers['x-forwarded-proto']?.toString().split(',')[0] || req.protocol;
-    const host = req.get('host') || `localhost:${PORT}`;
-    const origin = process.env.APP_URL?.replace(/\/$/, '') || `${protocol}://${host}`;
+    const origin = getPublicOrigin(req);
     const today = new Date().toISOString().split('T')[0];
     res.type('application/xml; charset=utf-8');
     res.send(`<?xml version="1.0" encoding="UTF-8"?>
